@@ -63,10 +63,10 @@ if (providers.gradleProperty("android.injected.invoked.from.ide").isPresent()) {
 }
 
 // Makes strong assumptions about the project structure.
-def prebuiltsRoot = new File(
-        supportRootFolder.parentFile.parentFile,
-        "prebuilts"
-).absolutePath
+// In a standalone GitHub checkout the folder hierarchy is shallower, so parentFile may be null;
+// fall back to supportRootFolder itself so the build can still configure.
+def checkoutRoot = supportRootFolder.parentFile?.parentFile ?: supportRootFolder
+def prebuiltsRoot = new File(checkoutRoot, "prebuilts").absolutePath
 def rootProjectRepositories
 
 apply from: "buildSrc/settingsScripts/out-setup.groovy"

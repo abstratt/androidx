@@ -74,6 +74,13 @@ class ProjectDependencyGraph {
         if (cached != null) {
             return
         }
+        // Gradle 9.5+ validates that a project's directory exists before configuration.
+        // When ALLOW_MISSING_PROJECTS is set, skip projects whose directories don't exist
+        // so they are never passed to settings.include() with an invalid projectDir.
+        if (!projectDir.exists() && System.getenv("ALLOW_MISSING_PROJECTS") != null) {
+            projectReferences[projectPath] = new HashSet<String>()
+            return
+        }
         allProjects[projectPath] = projectDir
         Set<String> parsedDependencies = extractReferencesFromBuildFile(projectPath, projectDir)
         projectReferences[projectPath] = parsedDependencies
@@ -119,10 +126,14 @@ class ProjectDependencyGraph {
         return result.collect { projectPath ->
             File projectDir = allProjects[projectPath]
             if (projectDir == null) {
+                if (System.getenv("ALLOW_MISSING_PROJECTS") != null) {
+                    // Project directory was missing and skipped; exclude from the included set.
+                    return null
+                }
                 throw new GradleException("cannot find project directory for $projectPath")
             }
             new Tuple2(projectPath, projectDir)
-        }
+        }.findAll { it != null }
     }
 
     private void addReferences(String projectPath, Set<String> target) {

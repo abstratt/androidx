@@ -20,7 +20,9 @@ if (supportRootFolder == null) {
             "ext.supportRootFolder before including this script")
 }
 // Makes strong assumptions about the project structure.
-def checkoutRoot = supportRootFolder.parentFile.parentFile
+// In a standalone GitHub checkout the folder hierarchy is shallower, so parentFile may be null;
+// fall back to supportRootFolder itself so the build can still configure.
+def checkoutRoot = supportRootFolder.parentFile?.parentFile ?: supportRootFolder
 
 ext.repos = new Properties()
 ext.repos.checkoutRoot = checkoutRoot.absolutePath
