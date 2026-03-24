@@ -105,13 +105,16 @@ abstract class MetalavaWorkAction @Inject constructor(private val execOperations
         try {
             execOperations.javaexec {
                 // Intellij core reflects into java.util.ResourceBundle
-                it.jvmArgs = listOf("--add-opens", "java.base/java.util=ALL-UNNAMED")
+                // jvmArgs is now a ListProperty<String> in Gradle 10; use method variant.
+                it.jvmArgs("--add-opens", "java.base/java.util=ALL-UNNAMED")
                 it.systemProperty("java.awt.headless", "true")
                 it.classpath(parameters.metalavaClasspath.get())
                 it.mainClass.set("com.android.tools.metalava.Driver")
-                it.args = parameters.args.get()
-                it.setStandardOutput(outputStream)
-                it.setErrorOutput(outputStream)
+                // args is now a ListProperty<String> in Gradle 10; use method variant.
+                it.args(parameters.args.get())
+                // standardOutput/errorOutput are now Property<OutputStream> in Gradle 10.
+                it.getStandardOutput().set(outputStream)
+                it.getErrorOutput().set(outputStream)
             }
             successful = true
         } finally {

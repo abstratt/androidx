@@ -305,8 +305,9 @@ private fun Project.makeErrorProneTask(
             val compileTask = compileTaskProvider?.get() ?: return@register
             it.group = "Build"
             it.description = "Compile this project's Java code with Error-prone compiler"
-            it.classpath = compileTask.classpath
-            it.source = compileTask.source
+            // classpath and source are now ConfigurableFileCollection in Gradle 10; use setFrom.
+            it.classpath.setFrom(compileTask.classpath)
+            it.source.setFrom(compileTask.source)
             it.destinationDirectory.set(layout.buildDirectory.dir("errorProne/$taskSuffix"))
             it.options.compilerArgs = compileTask.options.compilerArgs.toMutableList()
             it.options.annotationProcessorPath = compileTask.options.annotationProcessorPath

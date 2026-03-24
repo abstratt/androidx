@@ -158,11 +158,14 @@ abstract class SdkResourceGenerator : DefaultTask() {
                 // maven structure in test.
                 it.repositoryUrls =
                     project.repositories.filterIsInstance<MavenArtifactRepository>().map { repo ->
-                        if (repo.url.scheme == "file") {
+                        // In Gradle 10 MavenArtifactRepository.url returns Provider<URI>;
+                        // call .get() to obtain the underlying URI value.
+                        val repoUrl = repo.url.get()
+                        if (repoUrl.scheme == "file") {
                             // Make file paths relative to projectDir
-                            File(repo.url.path).toRelativeString(project.projectDir)
+                            File(repoUrl.path).toRelativeString(project.projectDir)
                         } else {
-                            repo.url.toString()
+                            repoUrl.toString()
                         }
                     }
             }

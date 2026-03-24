@@ -440,7 +440,8 @@ abstract class DackkaWorkAction @Inject constructor(private val execOperations: 
     override fun execute() {
         execOperations.javaexec {
             it.mainClass.set("org.jetbrains.dokka.MainKt")
-            it.args = parameters.args.get()
+            // args is now a ListProperty<String> in Gradle 10; use method variant.
+            it.args(parameters.args.get())
             it.classpath(parameters.classpath.get())
         }
     }

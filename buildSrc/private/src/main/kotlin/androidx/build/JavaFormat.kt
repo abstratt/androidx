@@ -80,8 +80,10 @@ abstract class JavaFormatTask : DefaultTask() {
     fun runFormat() {
         execOperations.javaexec { javaExecSpec ->
             javaExecSpec.mainClass.set(MAIN_CLASS)
-            javaExecSpec.classpath = javaFormatClasspath
-            javaExecSpec.args = getArgsList()
+            // classpath is now a ConfigurableFileCollection in Gradle 10; use setFrom.
+            javaExecSpec.classpath.setFrom(javaFormatClasspath)
+            // args is now a ListProperty<String> in Gradle 10; use method variant.
+            javaExecSpec.args(getArgsList())
             javaExecSpec.jvmArgs(
                 "--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
                 "--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED",

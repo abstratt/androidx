@@ -122,13 +122,16 @@ abstract class BaseKtfmtTask : DefaultTask() {
         val outputStream = ByteArrayOutputStream()
         val errorStream = ByteArrayOutputStream()
         execOperations.javaexec { javaExecSpec ->
-            javaExecSpec.standardOutput = outputStream
-            javaExecSpec.errorOutput = errorStream
+            // standardOutput/errorOutput are now Property<OutputStream> in Gradle 10.
+            javaExecSpec.getStandardOutput().set(outputStream)
+            javaExecSpec.getErrorOutput().set(errorStream)
             javaExecSpec.mainClass.set(MainClass)
-            javaExecSpec.classpath = ktfmtClasspath
-            javaExecSpec.args = getArgsList(format = format)
+            // classpath is now a ConfigurableFileCollection in Gradle 10; use setFrom.
+            javaExecSpec.classpath.setFrom(ktfmtClasspath)
+            // args is now a ListProperty<String> in Gradle 10; use method variant.
+            javaExecSpec.args(getArgsList(format = format))
             javaExecSpec.jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
-            overrideDirectory?.let { javaExecSpec.workingDir = it }
+            overrideDirectory?.let { javaExecSpec.workingDir(it) }
         }
 
         // https://github.com/facebook/ktfmt/blob/9830466327b72879808b0d6266d2cc69ef0197b2/core/src/main/java/com/facebook/ktfmt/cli/Main.kt#L168

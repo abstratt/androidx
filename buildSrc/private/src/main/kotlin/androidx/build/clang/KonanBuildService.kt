@@ -227,9 +227,11 @@ abstract class KonanBuildService @Inject constructor(private val execOperations:
         val errorStream = ByteArrayOutputStream()
         val execResult = exec {
             block(it)
-            it.errorOutput = errorStream
-            it.standardOutput = outputStream
-            it.isIgnoreExitValue = true // we'll check it below
+            // errorOutput/standardOutput are now Property<OutputStream> in Gradle 10.
+            it.getErrorOutput().set(errorStream)
+            it.getStandardOutput().set(outputStream)
+            // isIgnoreExitValue is now a Property<Boolean> in Gradle 10.
+            it.getIgnoreExitValue().set(true) // we'll check it below
         }
         if (execResult.exitValue != 0) {
             throw GradleException(

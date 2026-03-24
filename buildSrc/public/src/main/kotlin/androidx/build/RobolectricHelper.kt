@@ -93,7 +93,8 @@ private fun configureNonKmpProjects(project: Project) {
 
 private fun configureJvmTestTask(project: Project, task: Test) {
     // Robolectric 1.7 increased heap size requirements, see b/207169653.
-    task.maxHeapSize = "3g"
+    // maxHeapSize is now a Property<String> in Gradle 10; use .set() instead of direct assignment.
+    task.maxHeapSize.set("3g")
 
     // For non-playground setup use robolectric offline
     if (!ProjectLayoutType.isPlayground(project)) {
@@ -109,7 +110,8 @@ private fun configureJvmTestTask(project: Project, task: Test) {
         )
     }
 
-    task.jvmArgs =
+    // jvmArgs is now a ListProperty<String> in Gradle 10; use the method variant to add args.
+    task.jvmArgs(
         listOf(
             // https://github.com/robolectric/robolectric/issues/7456
             "--add-opens=java.base/java.lang=ALL-UNNAMED",
@@ -120,4 +122,5 @@ private fun configureJvmTestTask(project: Project, task: Test) {
             "-XX:CompileCommand=exclude,android/icu/util/Calendar,${"$$"}robo${"$$"}android_icu_util_Calendar${"$"}createInstance",
             "-XX:CompileCommand=exclude,android/widget/FrameLayout,${"$$"}robo${"$$"}android_widget_FrameLayout${"$"}layoutChildren",
         )
+    )
 }

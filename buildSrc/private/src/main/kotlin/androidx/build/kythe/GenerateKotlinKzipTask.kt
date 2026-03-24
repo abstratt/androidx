@@ -181,7 +181,8 @@ constructor(private val execOperations: ExecOperations) : DefaultTask() {
 
         execOperations.exec {
             it.commandLine(command)
-            it.workingDir = checkoutRoot
+            // workingDir setter removed in Gradle 10; use method variant.
+            it.workingDir(checkoutRoot)
         }
     }
 
