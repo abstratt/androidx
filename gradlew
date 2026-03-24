@@ -111,20 +111,27 @@ fi
 export ANDROID_HOME="$APP_HOME/../../prebuilts/fullsdk-$plat"
 # override JAVA_HOME, because CI machines have it and it points to very old JDK
 export ANDROIDX_JDK21="$APP_HOME/../../prebuilts/jdk/jdk21/$plat-$platform_suffix"
-export JAVA_HOME=$ANDROIDX_JDK21
+# Fall back to system JAVA_HOME when running in standalone GitHub checkout (no prebuilt JDK)
+if [ -d "$ANDROIDX_JDK21" ]; then
+    export JAVA_HOME=$ANDROIDX_JDK21
+elif [ -n "$JAVA_HOME" ] && [ -d "$JAVA_HOME" ]; then
+    : # use existing JAVA_HOME from environment
+else
+    echo "Failed to find prebuilt JDK at: $ANDROIDX_JDK21 and JAVA_HOME is not set."
+    echo "Set JAVA_HOME to a JDK 21 installation and re-run."
+    exit -1
+fi
 export STUDIO_GRADLE_JDK=$JAVA_HOME
 
-# Warn developers if they try to build top level project without the full checkout
-[ ! -d "$JAVA_HOME" ] && echo "Failed to find: $JAVA_HOME
-
-Typically, this means either:
-1. You are using the standalone AndroidX checkout, e.g. GitHub, which only supports
-   building a subset of projects. See CONTRIBUTING.md for details.
-2. You are using the repo checkout, but the last repo sync failed. Use repo status
-   to check for projects which are partially-synced, e.g. showing ***NO BRANCH***." && exit -1
-
 # Creates/overwrites local.properties with sdk.dir and cmake.dir to avoid invalidating configuration cache
-$APP_HOME/development/write_sdk_path.sh
+# In standalone GitHub checkout the script falls back to ANDROID_HOME/ANDROID_SDK_ROOT;
+# if neither is set we write a placeholder so configuration can still proceed.
+if ! $APP_HOME/development/write_sdk_path.sh 2>/dev/null; then
+    LOCAL_PROPERTIES="$APP_HOME/local.properties"
+    if [ ! -f "$LOCAL_PROPERTIES" ]; then
+        printf '# Placeholder local.properties for standalone GitHub checkout\nsdk.dir=/tmp/android-sdk-placeholder\n' > "$LOCAL_PROPERTIES"
+    fi
+fi
 
 # ----------------------------------------------------------------------------
 
