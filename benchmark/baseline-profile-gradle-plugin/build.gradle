@@ -98,6 +98,7 @@ androidx {
 }
 
 tasks.withType(Test).configureEach { test ->
-    test.maxParallelForks = 2
+    // maxParallelForks is now a Property<Integer> in Gradle 10; use .set() instead of assignment.
+    test.maxParallelForks.set(2)
 }
 afterEvaluate { tasks.named("test") { it.dependsOn(tasks.named("publish")) } }

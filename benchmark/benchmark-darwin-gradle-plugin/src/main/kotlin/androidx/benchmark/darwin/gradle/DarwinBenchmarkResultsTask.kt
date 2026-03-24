@@ -58,7 +58,8 @@ constructor(private val execOperations: ExecOperations) : DefaultTask() {
                 val output = ByteArrayOutputStream()
                 execOperations.exec { spec ->
                     spec.commandLine = args
-                    spec.standardOutput = output
+                    // standardOutput is now a Property<OutputStream> in Gradle 10.
+                    spec.getStandardOutput().set(output)
                 }
                 output.use {
                     val input = ByteArrayInputStream(output.toByteArray())

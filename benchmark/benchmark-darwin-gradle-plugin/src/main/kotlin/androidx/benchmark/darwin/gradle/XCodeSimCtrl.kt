@@ -131,7 +131,8 @@ class XCodeSimCtrl(private val execOperations: ExecOperations, private val desti
             output.use {
                 execOperations.exec { spec ->
                     spec.commandLine = args
-                    spec.standardOutput = output
+                    // standardOutput is now a Property<OutputStream> in Gradle 10.
+                    spec.getStandardOutput().set(output)
                 }
                 val input = ByteArrayInputStream(output.toByteArray())
                 return input.use {

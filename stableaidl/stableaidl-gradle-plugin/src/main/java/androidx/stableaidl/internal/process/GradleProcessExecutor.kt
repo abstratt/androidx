@@ -102,15 +102,18 @@ class GradleProcessExecutor(private val execOperations: Function<Action<in ExecS
             execSpec.executable = processInfo.executable
             execSpec.args(args)
             execSpec.environment(processInfo.environment)
-            execSpec.setStandardOutput(processOutput.standardOutput)
-            execSpec.setErrorOutput(processOutput.errorOutput)
+            // setStandardOutput/setErrorOutput removed in Gradle 10; use Property API.
+            execSpec.getStandardOutput().set(processOutput.standardOutput)
+            execSpec.getErrorOutput().set(processOutput.errorOutput)
             val directory = processInfo.workingDirectory
             if (directory != null) {
-                execSpec.workingDir = directory
+                // workingDir setter removed in Gradle 10; use method variant.
+                execSpec.workingDir(directory)
             }
 
             // we want the caller to be able to do its own thing.
-            execSpec.setIgnoreExitValue(true)
+            // setIgnoreExitValue removed in Gradle 10; use Property API.
+            execSpec.getIgnoreExitValue().set(true)
         }
     }
 }

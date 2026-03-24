@@ -28,10 +28,11 @@ fun ExecOperations.executeQuietly(args: List<String>) {
     output.use {
         val result = exec { spec ->
             spec.commandLine = args
-            spec.standardOutput = output
-            spec.errorOutput = output
-            // Throw a better exception
-            spec.isIgnoreExitValue = true
+            // standardOutput/errorOutput are now Property<OutputStream> in Gradle 10.
+            spec.getStandardOutput().set(output)
+            spec.getErrorOutput().set(output)
+            // isIgnoreExitValue is now a Property<Boolean> in Gradle 10.
+            spec.getIgnoreExitValue().set(true)
         }
         if (result.exitValue != 0) {
             // Throw the exception with the full context.

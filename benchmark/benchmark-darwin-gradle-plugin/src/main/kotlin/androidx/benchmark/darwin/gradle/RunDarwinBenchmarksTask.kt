@@ -78,7 +78,8 @@ constructor(private val execOperations: ExecOperations) : DefaultTask() {
             execOperations.exec { spec ->
                 spec.commandLine = listOf("which", "xcodebuild")
                 // Ignore exit value here to return a better exception message
-                spec.isIgnoreExitValue = true
+                // isIgnoreExitValue is now a Property<Boolean> in Gradle 10.
+                spec.getIgnoreExitValue().set(true)
             }
         require(result.exitValue == 0) { "xcodebuild is missing on this machine." }
     }

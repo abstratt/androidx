@@ -40,7 +40,8 @@ dependencies {
 def compileTestLibrarySource = tasks.register("compileTestLibrarySource", JavaCompile) {
     it.dependsOn(compileJava)
     it.source "src/test/test-data/lib/src"
-    it.classpath = project.compileJava.classpath
+    // classpath is now a ConfigurableFileCollection in Gradle 10; use setFrom() instead of assignment.
+    it.classpath.setFrom(project.compileJava.classpath)
     it.destinationDirectory.set(layout.buildDirectory.dir("test-data-lib-classes"))
 }
 

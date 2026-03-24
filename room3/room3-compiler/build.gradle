@@ -232,10 +232,12 @@ tasks.withType(KotlinCompile).configureEach { task ->
 
 tasks.withType(Test).configureEach {
     it.systemProperty("androidx.room3.compiler.processing.strict", "true")
-    it.maxParallelForks = 8
+    // maxParallelForks is now a Property<Integer> in Gradle 10; use .set() instead of assignment.
+    it.maxParallelForks.set(8)
     if (project.providers.environmentVariable("GITHUB_ACTIONS").present) {
         // limit memory usage to avoid running out of memory in the docker container.
-        it.maxHeapSize = "512m"
+        // maxHeapSize is now a Property<String> in Gradle 10; use .set() instead of assignment.
+        it.maxHeapSize.set("512m")
     }
 }
 
