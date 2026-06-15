@@ -20,6 +20,7 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import org.gradle.api.Action
+import org.gradle.api.provider.Property
 import org.gradle.process.BaseExecSpec
 import org.gradle.process.CommandLineArgumentProvider
 import org.gradle.process.ExecOperations
@@ -175,7 +176,9 @@ class CapturingExecSpec : ExecSpec {
         TODO("Not yet implemented")
     }
 
-    override fun isIgnoreExitValue(): Boolean {
+    // BaseExecSpec.isIgnoreExitValue() was removed in Gradle 10; the property is now
+    // exposed via getIgnoreExitValue(): Property<Boolean>. Match the fake to the new signature.
+    override fun getIgnoreExitValue(): Property<Boolean> {
         TODO("Not yet implemented")
     }
 
