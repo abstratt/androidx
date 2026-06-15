@@ -110,8 +110,8 @@ abstract class MetalavaWorkAction @Inject constructor(private val execOperations
                 it.classpath(parameters.metalavaClasspath.get())
                 it.mainClass.set("com.android.tools.metalava.Driver")
                 it.args = parameters.args.get()
-                it.setStandardOutput(outputStream)
-                it.setErrorOutput(outputStream)
+                it.getStandardOutput().set(outputStream)
+                it.getErrorOutput().set(outputStream)
             }
             successful = true
         } finally {
