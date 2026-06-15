@@ -123,7 +123,7 @@ class AndroidXPlaygroundRootImplPlugin : Plugin<Project> {
     private fun RepositoryHandler.addPlaygroundRepositories() {
         fun RepositoryHandler.add(playgroundRepository: PlaygroundRepository) {
             maven { repository ->
-                repository.url = URI(playgroundRepository.url)
+                repository.url.set(URI(playgroundRepository.url))
                 repository.metadataSources {
                     it.mavenPom()
                     it.artifact()

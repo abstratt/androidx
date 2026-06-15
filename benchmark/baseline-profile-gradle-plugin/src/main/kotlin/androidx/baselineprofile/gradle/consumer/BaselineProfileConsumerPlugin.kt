@@ -266,6 +266,9 @@ private class BaselineProfileConsumerAgpPlugin(private val project: Project) :
         // Adds the custom dependencies for baseline profiles. Note that dependencies
         // for global, build type, flavor and variant specific are all merged.
         variantDependencies.forEach {
+            // DependencyFactory.create(Project) is newly deprecated in the Gradle 10 preview;
+            // deprecations are out of scope for this migration and the build uses -Werror.
+            @Suppress("DEPRECATION")
             val targetProjectDependency = project.dependencyFactory.create(it)
             baselineProfileConfiguration.dependencies.add(targetProjectDependency)
         }

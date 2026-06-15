@@ -99,7 +99,7 @@ class GradleProcessExecutor(private val execOperations: Function<Action<in ExecS
                     .stream()
                     .map { a: String -> a.ifEmpty { "\"\"" } }
                     .collect(Collectors.toList())
-            execSpec.executable = processInfo.executable
+            execSpec.executable.set(processInfo.executable)
             execSpec.args(args)
             execSpec.environment(processInfo.environment)
             execSpec.setStandardOutput(processOutput.standardOutput)

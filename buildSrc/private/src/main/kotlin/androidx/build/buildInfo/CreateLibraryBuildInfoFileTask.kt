@@ -395,10 +395,9 @@ fun Project.addCreateLibraryBuildInfoFileTasks(
                         anchorTask = anchorTask,
                         pub = mavenPub,
                         libraryGroup = androidXExtension.mavenGroup,
-                        // `mavenPub.artifactId` is a var annotated @ToBeReplacedByLazyProperty
-                        // It may not yet be set to the right value at configuration time, so wrap
-                        // it in a provider.
-                        artifactId = project.provider { mavenPub.artifactId },
+                        // `mavenPub.artifactId` is now a Property<String> (a Provider), which can
+                        // be passed straight through; it resolves lazily at execution time.
+                        artifactId = mavenPub.artifactId,
                         shouldPublishDocs = androidXExtension.requiresDocs(),
                         isKmp = androidXKmpExtension.supportedPlatforms.isNotEmpty(),
                         buildTarget = buildTarget,
@@ -493,7 +492,7 @@ private fun Project.createBuildInfoTask(
             project.extensions
                 .findByType(GradlePluginDevelopmentExtension::class.java)
                 ?.plugins
-                ?.map { it.id }
+                ?.map { it.id.get() }
                 ?.toSet() ?: emptySet(),
     )
 }

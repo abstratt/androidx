@@ -80,8 +80,8 @@ abstract class JavaFormatTask : DefaultTask() {
     fun runFormat() {
         execOperations.javaexec { javaExecSpec ->
             javaExecSpec.mainClass.set(MAIN_CLASS)
-            javaExecSpec.classpath = javaFormatClasspath
-            javaExecSpec.args = getArgsList()
+            javaExecSpec.classpath.setFrom(javaFormatClasspath)
+            javaExecSpec.args.set(getArgsList())
             javaExecSpec.jvmArgs(
                 "--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
                 "--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED",

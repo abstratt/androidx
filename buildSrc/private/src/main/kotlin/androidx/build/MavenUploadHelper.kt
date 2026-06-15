@@ -203,7 +203,7 @@ private fun Project.configureComponentPublishing(
 
             publication.pom { pom ->
                 if (addStubAar) {
-                    pom.packaging = "aar"
+                    pom.packaging.set("aar")
                 }
                 addInformativeMetadata(extension, pom)
                 tweakDependenciesMetadata(
