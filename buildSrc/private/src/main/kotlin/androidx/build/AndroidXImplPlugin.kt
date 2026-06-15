@@ -261,8 +261,8 @@ abstract class AndroidXImplPlugin @Inject constructor() : Plugin<Project> {
      * cross-machine byte-for-byte reproducibility of artifacts.
      */
     private fun Zip.configureForHermeticBuild() {
-        isReproducibleFileOrder = true
-        isPreserveFileTimestamps = false
+        getReproducibleFileOrder().set(true)
+        getPreserveFileTimestamps().set(false)
     }
 
     private fun Copy.configureForHermeticBuild() {
@@ -284,20 +284,26 @@ abstract class AndroidXImplPlugin @Inject constructor() : Plugin<Project> {
         if (project.isDisplayTestOutput()) {
             // Enable tracing to see results in command line
             task.testLogging.apply {
-                events =
-                    hashSetOf(TestLogEvent.FAILED, TestLogEvent.SKIPPED, TestLogEvent.STANDARD_OUT)
-                showExceptions = true
-                showCauses = true
-                showStackTraces = true
-                exceptionFormat = TestExceptionFormat.FULL
+                getEvents()
+                    .set(
+                        hashSetOf(
+                            TestLogEvent.FAILED,
+                            TestLogEvent.SKIPPED,
+                            TestLogEvent.STANDARD_OUT,
+                        )
+                    )
+                getShowExceptions().set(true)
+                getShowCauses().set(true)
+                getShowStackTraces().set(true)
+                getExceptionFormat().set(TestExceptionFormat.FULL)
             }
         } else {
             task.testLogging.apply {
-                showExceptions = false
+                getShowExceptions().set(false)
                 // Disable all output, including the names of the failing tests, by specifying
                 // that the minimum granularity we're interested in is this very high number
                 // (which is higher than the current maximum granularity that Gradle offers (3))
-                minGranularity = 1000
+                getMinGranularity().set(1000)
             }
             val testTaskName = task.name
             val capitalizedTestTaskName =

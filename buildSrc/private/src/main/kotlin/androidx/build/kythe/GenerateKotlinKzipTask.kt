@@ -181,7 +181,7 @@ constructor(private val execOperations: ExecOperations) : DefaultTask() {
 
         execOperations.exec {
             it.commandLine(command)
-            it.workingDir = checkoutRoot
+            it.getWorkingDir().set(checkoutRoot)
         }
     }
 

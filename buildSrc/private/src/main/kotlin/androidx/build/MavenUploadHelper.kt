@@ -203,7 +203,7 @@ private fun Project.configureComponentPublishing(
 
             publication.pom { pom ->
                 if (addStubAar) {
-                    pom.packaging = "aar"
+                    pom.getPackaging().set("aar")
                 }
                 addInformativeMetadata(extension, pom)
                 tweakDependenciesMetadata(
@@ -232,7 +232,8 @@ private fun Project.configureComponentPublishing(
     }
     project.tasks.withType(GenerateMavenPom::class.java).configureEach { task ->
         task.doLast {
-            val pomFile = task.destination
+            // destination is now a RegularFileProperty; resolve it to a File
+            val pomFile = task.destination.get().asFile
             val pom = pomFile.readText()
             val sortedPom = sortPomDependencies(pom)
 

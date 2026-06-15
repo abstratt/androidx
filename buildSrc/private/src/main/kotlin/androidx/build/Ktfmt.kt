@@ -122,13 +122,13 @@ abstract class BaseKtfmtTask : DefaultTask() {
         val outputStream = ByteArrayOutputStream()
         val errorStream = ByteArrayOutputStream()
         execOperations.javaexec { javaExecSpec ->
-            javaExecSpec.standardOutput = outputStream
-            javaExecSpec.errorOutput = errorStream
+            javaExecSpec.getStandardOutput().set(outputStream)
+            javaExecSpec.getErrorOutput().set(errorStream)
             javaExecSpec.mainClass.set(MainClass)
-            javaExecSpec.classpath = ktfmtClasspath
-            javaExecSpec.args = getArgsList(format = format)
+            javaExecSpec.getClasspath().setFrom(ktfmtClasspath)
+            javaExecSpec.getArgs().set(getArgsList(format = format))
             javaExecSpec.jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
-            overrideDirectory?.let { javaExecSpec.workingDir = it }
+            overrideDirectory?.let { javaExecSpec.getWorkingDir().set(it) }
         }
 
         // https://github.com/facebook/ktfmt/blob/9830466327b72879808b0d6266d2cc69ef0197b2/core/src/main/java/com/facebook/ktfmt/cli/Main.kt#L168

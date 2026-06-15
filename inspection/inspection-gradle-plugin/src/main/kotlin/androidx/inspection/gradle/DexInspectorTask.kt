@@ -63,7 +63,7 @@ abstract class DexInspectorTask : DefaultTask() {
             execOperations.javaexec {
                 it.classpath(d8Executable.files)
                 it.mainClass.set("com.android.tools.r8.D8")
-                it.allJvmArgs.add("-Xmx2G")
+                it.jvmArgs.add("-Xmx2G")
 
                 val filesToDex = jars.map { file -> file.absolutePath }
 
@@ -79,9 +79,9 @@ abstract class DexInspectorTask : DefaultTask() {
                 // https://docs.gradle.org/current/userguide/java_plugin.html#sec:java_plugin_and_dependency_management
                 val libArgs = compileClasspath.map { listOf("--lib", it.absolutePath) }.flatten()
                 val minApiArg = listOf("--min-api", "$minSdkVersion")
-                it.args = listOf("--output", output.absolutePath) + libArgs + minApiArg + filesToDex
-                it.errorOutput = errorStream
-                it.isIgnoreExitValue = true
+                it.args.set(listOf("--output", output.absolutePath) + libArgs + minApiArg + filesToDex)
+                it.errorOutput.set(errorStream)
+                it.getIgnoreExitValue().set(true)
             }
         val errors = errorStream.toByteArray()
         val exitCode = executionResult.exitValue
