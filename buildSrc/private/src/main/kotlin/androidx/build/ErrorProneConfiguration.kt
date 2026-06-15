@@ -310,8 +310,11 @@ private fun Project.makeErrorProneTask(
             it.classpath.setFrom(compileTask.classpath)
             it.source = compileTask.source
             it.destinationDirectory.set(layout.buildDirectory.dir("errorProne/$taskSuffix"))
-            // Snapshot the source task's compiler args (now a ListProperty) into this task's args
-            it.options.compilerArgs.set(compileTask.options.compilerArgs.get().toMutableList())
+            // Lazily wire the source task's compiler args (now a ListProperty) into this task's
+            // args; configureWithErrorProne() appends the error-prone flags afterwards. Reading
+            // them eagerly with .get() here fails because the value is not yet available at
+            // configuration time.
+            it.options.compilerArgs.set(compileTask.options.compilerArgs)
             it.options.annotationProcessorPath.setFrom(compileTask.options.annotationProcessorPath)
             it.options.bootstrapClasspath.setFrom(compileTask.options.bootstrapClasspath)
             it.sourceCompatibility = compileTask.sourceCompatibility
