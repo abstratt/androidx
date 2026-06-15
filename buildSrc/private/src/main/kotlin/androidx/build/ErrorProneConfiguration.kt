@@ -114,7 +114,7 @@ private fun Project.createErrorProneConfiguration(): Configuration =
 
 // Given an existing JavaCompile task, reconfigures the task to use the ErrorProne compiler plugin
 private fun JavaCompile.configureWithErrorProne() {
-    options.isFork = true
+    options.isFork.set(true)
     options.forkOptions.jvmArgs!!.addAll(
         listOf(
             "--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
@@ -130,7 +130,8 @@ private fun JavaCompile.configureWithErrorProne() {
         )
     )
     val compilerArgs = this.options.compilerArgs
-    compilerArgs +=
+    // compilerArgs is now a ListProperty; the Kotlin += plusAssign no longer applies
+    compilerArgs.addAll(
         listOf(
             "--should-stop=ifError=FLOW",
             // Tell error-prone that we are running it on android compatible libraries
@@ -284,6 +285,7 @@ private fun JavaCompile.configureWithErrorProne() {
                 )
                 .joinToString(" "),
         )
+    )
 }
 
 /**
@@ -305,12 +307,16 @@ private fun Project.makeErrorProneTask(
             val compileTask = compileTaskProvider?.get() ?: return@register
             it.group = "Build"
             it.description = "Compile this project's Java code with Error-prone compiler"
-            it.classpath = compileTask.classpath
+            it.classpath.setFrom(compileTask.classpath)
             it.source = compileTask.source
             it.destinationDirectory.set(layout.buildDirectory.dir("errorProne/$taskSuffix"))
-            it.options.compilerArgs = compileTask.options.compilerArgs.toMutableList()
-            it.options.annotationProcessorPath = compileTask.options.annotationProcessorPath
-            it.options.bootstrapClasspath = compileTask.options.bootstrapClasspath
+            // Lazily wire the source task's compiler args (now a ListProperty) into this task's
+            // args; configureWithErrorProne() appends the error-prone flags afterwards. Reading
+            // them eagerly with .get() here fails because the value is not yet available at
+            // configuration time.
+            it.options.compilerArgs.set(compileTask.options.compilerArgs)
+            it.options.annotationProcessorPath.setFrom(compileTask.options.annotationProcessorPath)
+            it.options.bootstrapClasspath.setFrom(compileTask.options.bootstrapClasspath)
             it.sourceCompatibility = compileTask.sourceCompatibility
             it.targetCompatibility = compileTask.targetCompatibility
             it.configureWithErrorProne()

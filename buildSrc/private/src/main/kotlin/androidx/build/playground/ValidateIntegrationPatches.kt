@@ -57,7 +57,7 @@ abstract class ValidateIntegrationPatches : DefaultTask() {
                         )
                         // Don't immediately error if the patch fails, to throw a custom error
                         // message.
-                        it.isIgnoreExitValue = true
+                        it.ignoreExitValue.set(true)
                     }
                 if (result.exitValue != 0) {
                     throw GradleException(

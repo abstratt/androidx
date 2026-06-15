@@ -83,7 +83,7 @@ internal abstract class GitHeadShaSource : ValueSource<String, GitHeadShaSource.
         val output = ByteArrayOutputStream()
         execOperations.exec {
             it.commandLine("git", "rev-parse", "HEAD")
-            it.standardOutput = output
+            it.standardOutput.set(output)
             it.workingDir = findGitDirInParentFilepath(parameters.workingDir.get().asFile)
         }
         return String(output.toByteArray(), Charset.defaultCharset()).trim()
@@ -117,7 +117,7 @@ internal abstract class GitChangedFilesSource :
                         "--oneline",
                         "--pretty=format:%H",
                     )
-                    it.standardOutput = output
+                    it.standardOutput.set(output)
                     it.workingDir = gitDirInParentFilepath
                 }
                 String(output.toByteArray(), Charset.defaultCharset()).trim()
@@ -126,7 +126,7 @@ internal abstract class GitChangedFilesSource :
         // Get the list of changed files since the last git merge commit
         execOperations.exec {
             it.commandLine("git", "diff", "--name-only", "HEAD", baseCommit)
-            it.standardOutput = output
+            it.standardOutput.set(output)
             it.workingDir = gitDirInParentFilepath
         }
         return String(output.toByteArray(), Charset.defaultCharset())

@@ -244,7 +244,11 @@ fun Project.addAppApkToTestConfigGeneration(androidXExtension: AndroidXExtension
                         )
                         it.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
                     }
-                    config.dependencies.add(project.dependencyFactory.create(targetAppProject))
+                    // DependencyFactory.create(Project) is newly deprecated in the Gradle 10
+                    // preview; deprecations are out of scope and the build uses -Werror.
+                    @Suppress("DEPRECATION")
+                    val targetAppDependency = project.dependencyFactory.create(targetAppProject)
+                    config.dependencies.add(targetAppDependency)
                 }
 
             addAppApkFromArtifactsToTestConfigGeneration(

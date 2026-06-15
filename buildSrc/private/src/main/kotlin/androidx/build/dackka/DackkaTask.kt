@@ -440,7 +440,7 @@ abstract class DackkaWorkAction @Inject constructor(private val execOperations: 
     override fun execute() {
         execOperations.javaexec {
             it.mainClass.set("org.jetbrains.dokka.MainKt")
-            it.args = parameters.args.get()
+            it.args.set(parameters.args.get())
             it.classpath(parameters.classpath.get())
         }
     }

@@ -93,7 +93,7 @@ private fun configureNonKmpProjects(project: Project) {
 
 private fun configureJvmTestTask(project: Project, task: Test) {
     // Robolectric 1.7 increased heap size requirements, see b/207169653.
-    task.maxHeapSize = "3g"
+    task.maxHeapSize.set("3g")
 
     // For non-playground setup use robolectric offline
     if (!ProjectLayoutType.isPlayground(project)) {
@@ -109,7 +109,7 @@ private fun configureJvmTestTask(project: Project, task: Test) {
         )
     }
 
-    task.jvmArgs =
+    task.jvmArgs.set(
         listOf(
             // https://github.com/robolectric/robolectric/issues/7456
             "--add-opens=java.base/java.lang=ALL-UNNAMED",
@@ -120,4 +120,5 @@ private fun configureJvmTestTask(project: Project, task: Test) {
             "-XX:CompileCommand=exclude,android/icu/util/Calendar,${"$$"}robo${"$$"}android_icu_util_Calendar${"$"}createInstance",
             "-XX:CompileCommand=exclude,android/widget/FrameLayout,${"$$"}robo${"$$"}android_widget_FrameLayout${"$"}layoutChildren",
         )
+    )
 }

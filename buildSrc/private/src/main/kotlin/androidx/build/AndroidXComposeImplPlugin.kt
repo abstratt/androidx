@@ -169,7 +169,7 @@ private fun configureComposeCompilerPlugin(project: Project) {
             val compilerProject = project.rootProject.resolveProject(":compose")
             val compilerMavenDirectory =
                 File(compilerProject.projectDir, "compiler/compose-compiler-snapshot-repository")
-            project.repositories.maven { it.url = compilerMavenDirectory.toURI() }
+            project.repositories.maven { it.url.set(compilerMavenDirectory.toURI()) }
             project.configurations.configureEach {
                 it.resolutionStrategy.eachDependency { dep ->
                     val requested = dep.requested

@@ -160,10 +160,10 @@ abstract class AndroidXRootImplPlugin : Plugin<Project> {
             it.archiveFileName.set("androidTest.zip")
             it.from(project.getTestConfigDirectory())
             // We're mostly zipping a bunch of .apk files that are already compressed
-            it.entryCompression = ZipEntryCompression.STORED
+            it.entryCompression.set(ZipEntryCompression.STORED)
             // Archive is greater than 4Gb :O
-            it.isZip64 = true
-            it.isReproducibleFileOrder = true
+            it.isZip64.set(true)
+            it.isReproducibleFileOrder.set(true)
         }
 
         AffectedModuleDetector.configure(gradle, this)

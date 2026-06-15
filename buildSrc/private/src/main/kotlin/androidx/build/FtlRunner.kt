@@ -327,7 +327,8 @@ private fun ExecOperations.printCommandAndExec(action: (ExecSpec) -> Unit) {
         action(spec)
 
         // Just approximating the command for user verification.
-        val commandLine = spec.commandLine.map { if (" " in it) "\"$it\"" else it }
+        // commandLine is now a read-only Provider<List<String>>; resolve it before mapping elements
+        val commandLine = spec.commandLine.get().map { if (" " in it) "\"$it\"" else it }
         println("Executing command: `${commandLine.joinToString(" ")}`")
     }
 }

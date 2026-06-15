@@ -158,11 +158,13 @@ abstract class SdkResourceGenerator : DefaultTask() {
                 // maven structure in test.
                 it.repositoryUrls =
                     project.repositories.filterIsInstance<MavenArtifactRepository>().map { repo ->
-                        if (repo.url.scheme == "file") {
+                        // MavenArtifactRepository.url is now a Property<URI>; resolve it to read scheme/path
+                        val repoUrl = repo.url.get()
+                        if (repoUrl.scheme == "file") {
                             // Make file paths relative to projectDir
-                            File(repo.url.path).toRelativeString(project.projectDir)
+                            File(repoUrl.path).toRelativeString(project.projectDir)
                         } else {
-                            repo.url.toString()
+                            repoUrl.toString()
                         }
                     }
             }
