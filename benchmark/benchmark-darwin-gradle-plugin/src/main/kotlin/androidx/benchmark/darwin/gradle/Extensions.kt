@@ -27,11 +27,11 @@ fun ExecOperations.executeQuietly(args: List<String>) {
     // the timeline is consistent.
     output.use {
         val result = exec { spec ->
-            spec.commandLine = args
-            spec.standardOutput = output
-            spec.errorOutput = output
+            spec.commandLine(args)
+            spec.standardOutput.set(output)
+            spec.errorOutput.set(output)
             // Throw a better exception
-            spec.isIgnoreExitValue = true
+            spec.getIgnoreExitValue().set(true)
         }
         if (result.exitValue != 0) {
             // Throw the exception with the full context.

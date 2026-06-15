@@ -130,8 +130,8 @@ class XCodeSimCtrl(private val execOperations: ExecOperations, private val desti
             val output = ByteArrayOutputStream()
             output.use {
                 execOperations.exec { spec ->
-                    spec.commandLine = args
-                    spec.standardOutput = output
+                    spec.commandLine(args)
+                    spec.standardOutput.set(output)
                 }
                 val input = ByteArrayInputStream(output.toByteArray())
                 return input.use {

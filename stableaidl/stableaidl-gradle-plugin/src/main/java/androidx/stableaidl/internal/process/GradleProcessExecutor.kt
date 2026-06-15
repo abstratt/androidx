@@ -99,14 +99,14 @@ class GradleProcessExecutor(private val execOperations: Function<Action<in ExecS
                     .stream()
                     .map { a: String -> a.ifEmpty { "\"\"" } }
                     .collect(Collectors.toList())
-            execSpec.executable = processInfo.executable
+            execSpec.getExecutable().set(processInfo.executable)
             execSpec.args(args)
             execSpec.environment(processInfo.environment)
             execSpec.getStandardOutput().set(processOutput.standardOutput)
             execSpec.getErrorOutput().set(processOutput.errorOutput)
             val directory = processInfo.workingDirectory
             if (directory != null) {
-                execSpec.workingDir = directory
+                execSpec.getWorkingDir().set(directory)
             }
 
             // we want the caller to be able to do its own thing.

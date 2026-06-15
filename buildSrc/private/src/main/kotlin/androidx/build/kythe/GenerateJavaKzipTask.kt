@@ -128,7 +128,7 @@ constructor(private val execOperations: ExecOperations) : DefaultTask() {
             )
             it.environment("KYTHE_ROOT_DIRECTORY", checkoutRoot.path)
             it.environment("KYTHE_VNAMES", vnamesJson.get().asFile.path)
-            it.workingDir = checkoutRoot
+            it.getWorkingDir().set(checkoutRoot)
         }
     }
 

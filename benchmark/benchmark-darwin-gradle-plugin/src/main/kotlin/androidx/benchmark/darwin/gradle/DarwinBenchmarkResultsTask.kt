@@ -57,8 +57,8 @@ constructor(private val execOperations: ExecOperations) : DefaultTask() {
             XcResultParser(xcResultFile) { args ->
                 val output = ByteArrayOutputStream()
                 execOperations.exec { spec ->
-                    spec.commandLine = args
-                    spec.standardOutput = output
+                    spec.commandLine(args)
+                    spec.standardOutput.set(output)
                 }
                 output.use {
                     val input = ByteArrayInputStream(output.toByteArray())

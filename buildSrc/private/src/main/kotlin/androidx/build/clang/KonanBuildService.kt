@@ -100,9 +100,9 @@ abstract class KonanBuildService @Inject constructor(private val execOperations:
 
         val clangCommand = platform.clang.clangC(*additionalArgs.toTypedArray())
         execOperations.executeSilently { execSpec ->
-            execSpec.executable = clangCommand.first()
+            execSpec.getExecutable().set(clangCommand.first())
             execSpec.args(clangCommand.drop(1))
-            execSpec.workingDir = parameters.output.get().asFile
+            execSpec.getWorkingDir().set(parameters.output.get().asFile)
         }
     }
 
@@ -120,7 +120,7 @@ abstract class KonanBuildService @Inject constructor(private val execOperations:
         }
         val commands = platform.clang.llvmAr(*llvmArgs.toTypedArray())
         execOperations.executeSilently { execSpec ->
-            execSpec.executable = commands.first()
+            execSpec.getExecutable().set(commands.first())
             execSpec.args(commands.drop(1))
         }
     }
@@ -177,7 +177,7 @@ abstract class KonanBuildService @Inject constructor(private val execOperations:
             .map { it.argsWithExecutable }
             .forEach { args ->
                 execOperations.executeSilently { execSpec ->
-                    execSpec.executable = args.first()
+                    execSpec.getExecutable().set(args.first())
                     args
                         .drop(1)
                         .filter(getLinkerArgsFilter(parameters.konanTarget.get().asKonanTarget))
@@ -227,9 +227,9 @@ abstract class KonanBuildService @Inject constructor(private val execOperations:
         val errorStream = ByteArrayOutputStream()
         val execResult = exec {
             block(it)
-            it.errorOutput = errorStream
-            it.standardOutput = outputStream
-            it.isIgnoreExitValue = true // we'll check it below
+            it.getErrorOutput().set(errorStream)
+            it.getStandardOutput().set(outputStream)
+            it.getIgnoreExitValue().set(true) // we'll check it below
         }
         if (execResult.exitValue != 0) {
             throw GradleException(
